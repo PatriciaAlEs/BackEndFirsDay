@@ -10,3 +10,12 @@ class PeliculasFavs:
         self.saga = saga
         self.genero = genero
         self.protagonista = protagonista 
+    
+    def serialize(self):   # el serialize permite que mi objeto se convierta en JSON
+        return {
+            "tipo": self.tipo,
+            "director": self.director,
+            "saga": self.saga,
+            "genero": self.genero,
+            "protagonista": self.protagonista
+        }

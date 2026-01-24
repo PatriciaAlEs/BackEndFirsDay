@@ -77,6 +77,40 @@ def delete_pelicula(pelicula_id):
         return jsonify({"msg": f"Pelicula con id {pelicula_id} no encontrada"}), 404
     
     peliculas.remove(pelicula_a_eliminar)
+
     return jsonify({"msg": f"Pelicula con id {pelicula_id} eliminada satisfactoriamente"}), 200
 
+@peliculas_bp.route("/peliculasFavs/<int:pelicula_id>", methods=["PUT"])
+def edit_pelicula(pelicula_id):
+
+    data = request.get_json(silent=True)
+
+    pelicula_a_editar = next(
+        (peli for peli in peliculas if peli.id == pelicula_id),
+        None)
+
+    if not pelicula_a_editar:
+            return jsonify({"msg": f"Pelicula con id {pelicula_id} no existe"}), 404 
     
+    if not data:
+        return jsonify({"error": "Invalid JSON"}), 400
+
+    required_fields = ["director", "saga", "genero", "protagonista"]
+    missing_fields = [f for f in required_fields if not data.get(f)]
+    
+    if missing_fields:
+        return jsonify({
+            "error": "Missing required fields",
+            "fields": missing_fields
+        }), 400
+
+      # sobrescribimos los datos uno a uno
+    pelicula_a_editar.director = data["director"]
+    pelicula_a_editar.saga = data["saga"]
+    pelicula_a_editar.genero = data["genero"]
+    pelicula_a_editar.protagonista = data["protagonista"]
+    
+    return jsonify({
+        "msg": f"Pelicula con id {pelicula_id} editada correctamente",
+        "pelicula": pelicula_a_editar.serialize()
+    }), 200

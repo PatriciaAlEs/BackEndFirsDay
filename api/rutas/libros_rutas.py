@@ -53,3 +53,22 @@ def create_libro():
     libros.append(nuevo_libro)
     
     return jsonify(nuevo_libro.serialize()), 200
+
+
+@libros_bp.route("/librosFavs/<int:libro_id>", methods=["DELETE"])
+def delete_libro(libro_id):
+
+    libro_a_eliminar = None
+
+    for libro in libros:
+        if libro.id == libro_id:
+            libro_a_eliminar = libro
+            break
+    
+    if not libro_a_eliminar:
+        return jsonify({"msg": f"Libro con id {libro_id} no encontrado"}), 404
+    
+    libros.remove(libro_a_eliminar)
+
+    return jsonify({"msg": f"Libro con id {libro_id} eliminado correctamente"}), 200
+        

@@ -17,3 +17,18 @@ if __name__ == "__main__":
 
 en la terminal --> python api/app.py
 
+
+
+Id único → busco UN objeto → next()
+
+Eliminar por filtro → quiero MUCHOS → lista
+
+GET all → lista
+
+GET by id → objeto
+
+Sentencias → hacen cosas
+(for, if, def, return, etc.)
+
+Expresiones → devuelven un valor
+(listas por comprensión, generadores, operaciones, llamadas a funciones)

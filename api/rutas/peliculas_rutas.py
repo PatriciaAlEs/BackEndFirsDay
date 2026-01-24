@@ -64,3 +64,19 @@ def create_pelicula(silent=True):  # silent=True protege de que se rompa la peti
     peliculas.append(nueva_pelicula)
 
     return jsonify(nueva_pelicula.serialize()), 200
+
+
+@peliculas_bp.route("/peliculasFavs/<int:pelicula_id>", methods=["DELETE"])
+def delete_pelicula(pelicula_id):
+
+    pelicula_a_eliminar = next(
+        (peli for peli in peliculas if peli.id == pelicula_id),
+        None)
+    
+    if not pelicula_a_eliminar:
+        return jsonify({"msg": f"Pelicula con id {pelicula_id} no encontrada"}), 404
+    
+    peliculas.remove(pelicula_a_eliminar)
+    return jsonify({"msg": f"Pelicula con id {pelicula_id} eliminada satisfactoriamente"}), 200
+
+    

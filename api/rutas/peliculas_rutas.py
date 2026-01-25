@@ -37,8 +37,31 @@ def get_peliculas():
 
 
 
+@peliculas_bp.route("/peliculasFavs/<int:pelicula_id>", methods=["GET"])
+def get_one_elicula(pelicula_id):
+    
+    pelicula_fav = None
+
+    for pelicula in peliculas:
+        if pelicula.id == pelicula_id:
+            pelicula_fav = pelicula
+            break
+
+    if not pelicula_fav:
+       return jsonify({"msg": f"Pelicula con id {pelicula_id} no encontrada"}), 404
+    
+
+    return jsonify({
+        "msg": f"Pelicula con id {pelicula_id} encontrada correctamente",
+        "pelicula": pelicula_fav.serialize()
+    }), 200
+
+
+
 @peliculas_bp.route("/peliculasFavs", methods=["POST"]) 
-def create_pelicula(silent=True):  # silent=True protege de que se rompa la peticion y devuelve None si algo va mal, yo decido la respuesta
+def create_pelicula(silent=True): 
+     # silent=True protege de que se rompa la peticion y devuelve None si algo va mal, yo decido la respuesta
+     
     data = request.get_json()
 
     if not data:
@@ -69,6 +92,7 @@ def create_pelicula(silent=True):  # silent=True protege de que se rompa la peti
 @peliculas_bp.route("/peliculasFavs/<int:pelicula_id>", methods=["DELETE"])
 def delete_pelicula(pelicula_id):
 
+    # Uso next() para buscar UN elemento en una colección, porque devuelve el primer elemento de algo recorrible, puedo poner la condición en la misma línea, y le paso un valor por defecto (None) por si no existe ningún elemento que cumpla la condición.
     pelicula_a_eliminar = next(
         (peli for peli in peliculas if peli.id == pelicula_id),
         None)
@@ -80,6 +104,26 @@ def delete_pelicula(pelicula_id):
 
     return jsonify({"msg": f"Pelicula con id {pelicula_id} eliminada satisfactoriamente"}), 200
 
+
+# METODO DELETE
+# para eliminar todas las peliculas usamos el metodo clear() elimina todo lo que haya dentro de la lista 
+@peliculas_bp.route("/peliculasFavs", methods=["DELETE"])
+def eliminar_peliculas():
+    
+    peliculas.clear()
+
+    return jsonify({"msg": f"Todas las peliculas eliminadas correctamente"}), 200
+
+
+
+# METODO PUT
+# obtenemos el JSON enviado en la request (importamos request a traves de flask)
+# silent=True para que flask no lance error si el JSON está incompleto y asi devuelve None y  no se rompe y nos deja manerar la respuesta con el return y mandar un mensaje. 
+# buscamos la pelicula a editar dentro de la lista comparando el id con el id de la ruta dinamica-
+# si no existe manejamos el error, si el body tiene json no valio manejamos el error.
+#definimos los campos obligarios para editar, el PUT espera recibir todos los campos.
+# comprobamos que este todos los campos obligatorios. Si falta alguno devolvemos un mensaje de error indicando cuales.
+# si está todo bien sobreescribimos los datos de cada campo y devolvemos mensaje de exito con la info que ha sido actualizada
 @peliculas_bp.route("/peliculasFavs/<int:pelicula_id>", methods=["PUT"])
 def edit_pelicula(pelicula_id):
 
@@ -114,3 +158,5 @@ def edit_pelicula(pelicula_id):
         "msg": f"Pelicula con id {pelicula_id} editada correctamente",
         "pelicula": pelicula_a_editar.serialize()
     }), 200
+
+
